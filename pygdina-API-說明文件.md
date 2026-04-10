@@ -1,5 +1,5 @@
 
-> Pure-Python GDINA 實作（identity link，MMLE/EM 估計）  
+> Python GDINA 實作（identity link，MMLE/EM 估計）  
 > 對應 R 套件：`GDINA`（Ma & de la Torre, 2020）、`CDM`（Robitzsch et al.）
 
 ---
@@ -17,7 +17,7 @@ scipy.special.logsumexp
 
 ### `_skill_profiles(K)`
 
-生成所有 2^K 個二元屬性組合矩陣。
+生成所有 $2^K$ 個二元屬性組合矩陣。
 
 | 參數 | 型別 | 說明 |
 |---|---|---|
@@ -55,7 +55,7 @@ mod = GDINA(
 
 | 參數 | 預設值 | 說明 |
 |---|---|---|
-| `att_dist` | `"saturated"` | `"saturated"`：對 2^K 個類別估計無結構混合比例（等同 R GDINA 的 `att.dist="saturated"`）；`"independent"`：K 個技能獨立，以 K 個邊際機率參數化，自由參數從 2^K−1 降到 K |
+| `att_dist` | `"saturated"` | `"saturated"`：對 $2^K$ 個類別估計無結構混合比例（等同 R GDINA 的 `att.dist="saturated"`）；`"independent"`：K 個技能獨立，以 K 個邊際機率參數化，自由參數從 $2^K−1$ 降到 K |
 | `max_iter` | `2000` | EM 最大迭代次數，超過視為未收斂 |
 | `conv_crit` | `1e-5` | 收斂準則：連續兩次 E-step 的 \|ΔLL\| 低於此值則停止 |
 | `n_starts` | `3` | 起始值組數。Start 0 為確定性初始值（複製 R CDM `seed=0` 的 ANOVA delta 設計）；Start 1+ 為隨機 DINA / DINO / A-CDM 型起始值。複雜度為 O(n_starts × 1 E-step) + O(max_iter)，非 O(n_starts × EM) |
