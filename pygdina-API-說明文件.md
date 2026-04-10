@@ -13,7 +13,7 @@ scipy.special.logsumexp
 
 ---
 
-## 模組層級函式
+## 模組層級函數
 
 ### `_skill_profiles(K)`
 
@@ -67,7 +67,7 @@ mod = GDINA(
 
 ### 公開方法
 
-#### `fit(dat, Q)` — 模型估計
+#### `fit(dat, Q)` — 模式估計
 
 ```python
 mod.fit(dat, Q)
@@ -167,7 +167,7 @@ df_items = pd.DataFrame(mod.item_table())
 mp  = mod.person_parm("mp")    # shape (500, 2)
 eap = mod.person_parm("eap")   # shape (500, 2)
 
-# 5. 模型摘要
+# 5. 模式摘要
 print(f"Deviance: {mod.deviance:.2f}")
 print(f"Skill mastery rates: {mp.mean(axis=0).round(3)}")
 ```
