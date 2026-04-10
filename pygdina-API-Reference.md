@@ -93,7 +93,7 @@ mod.fit(dat, Q)
 | 屬性 | 形狀 | 說明 |
 |---|---|---|
 | `item_parm` | `(J, Lj_max)` | 各 item 在各 reduced group 的答對機率；超出 $2^{K_j}$ 的欄位補零 |
-| `log_prior` | `(L,)` | 所有 L=$2^K$ 個 class 的 log 混合比例 |
+| `log_prior` | `(L,)` | 所有 $L=2^K$ 個 class 的 log 混合比例 |
 | `att_pattern` | `(L, K)` | 所有屬性組合矩陣，binary counting 排序 |
 | `parloc` | `(J, L)` | 1-indexed，parloc[j,l] = item j 在 global class l 下對應的 reduced group 索引 |
 | `log_post` | `(N, L)` | 每位受測者對每個 class 的 log 後驗機率 |
@@ -175,7 +175,7 @@ print(f"Skill mastery rates: {mp.mean(axis=0).round(3)}")
 
 ---
 
-## 模組層級工具函式
+## 模組層級工具函數
 
 ### `check_q_identifiability(Q)` — Q 矩陣可辨識性檢查
 
