@@ -24,7 +24,7 @@
 from pygdina import check_q_identifiability
 
 # 檢查你的 Q 矩陣
-report = check_q_identifiability(Q)
+report = check_q_identifiability(qmat)
 print(f"辨識等級: {report['level']}")
 ```
 
