@@ -18,13 +18,13 @@ scipy.special.logsumexp
 
 ### `_skill_profiles(K)`
 
-生成所有 2^K 個二元屬性組合矩陣。
+生成所有 $2^K$ 個二元屬性組合矩陣。
 
 | 參數 | 型別 | 說明 |
 |---|---|---|
 | `K` | `int` | 屬性數量 |
 
-**回傳**：`ndarray (2^K, K)`，依 binary counting 排序，與 R GDINA / CDM 一致。
+**回傳**：`ndarray ($2^K$, $K$)`，依 binary counting 排序，與 R GDINA / CDM 一致。
 
 ```python
 _skill_profiles(2)
@@ -56,7 +56,7 @@ mod = GDINA(
 
 | 參數 | 預設值 | 說明 |
 |---|---|---|
-| `att_dist` | `"saturated"` | `"saturated"`：對 2^K 個類別估計無結構混合比例（等同 R GDINA 的 `att.dist="saturated"`）；`"independent"`：K 個技能獨立，以 K 個邊際機率參數化，自由參數從 2^K−1 降到 K |
+| `att_dist` | `"saturated"` | `"saturated"`：對 $2^K$ 個類別估計無結構混合比例（等同 R GDINA 的 `att.dist="saturated"`）；`"independent"`：K 個技能獨立，以 K 個邊際機率參數化，自由參數從 $2^K−1$ 降到 $K$ |
 | `max_iter` | `2000` | EM 最大迭代次數，超過視為未收斂 |
 | `conv_crit` | `1e-5` | 收斂準則：連續兩次 E-step 的 \|ΔLL\| 低於此值則停止 |
 | `n_starts` | `3` | 起始值組數。Start 0 為確定性初始值（複製 R CDM `seed=0` 的 ANOVA delta 設計）；Start 1+ 為隨機 DINA / DINO / A-CDM 型起始值。複雜度為 O(n_starts × 1 E-step) + O(max_iter)，非 O(n_starts × EM) |
@@ -82,7 +82,7 @@ mod.fit(dat, Q)
 **回傳**：`self`（支援 method chaining）
 
 **流程摘要：**
-1. 建立 `att_pattern`（所有 2^K 屬性組合）與 `parloc`（global class → reduced group 對應表）
+1. 建立 `att_pattern`（所有 $2^K$ 屬性組合）與 `parloc`（global class → reduced group 對應表）
 2. 壓縮資料為唯一 response pattern + 頻率
 3. 以 uniform prior 初始化 `log_prior`
 4. 從 `n_starts` 組起始值中，選初始觀測 LL 最高者進入完整 EM
@@ -92,8 +92,8 @@ mod.fit(dat, Q)
 
 | 屬性 | 形狀 | 說明 |
 |---|---|---|
-| `item_parm` | `(J, Lj_max)` | 各 item 在各 reduced group 的答對機率；超出 2^Kj 的欄位補零 |
-| `log_prior` | `(L,)` | 所有 L=2^K 個 class 的 log 混合比例 |
+| `item_parm` | `(J, Lj_max)` | 各 item 在各 reduced group 的答對機率；超出 $2^{K_j}$ 的欄位補零 |
+| `log_prior` | `(L,)` | 所有 L=$2^K$ 個 class 的 log 混合比例 |
 | `att_pattern` | `(L, K)` | 所有屬性組合矩陣，binary counting 排序 |
 | `parloc` | `(J, L)` | 1-indexed，parloc[j,l] = item j 在 global class l 下對應的 reduced group 索引 |
 | `log_post` | `(N, L)` | 每位受測者對每個 class 的 log 後驗機率 |
@@ -209,7 +209,7 @@ print(report["consequence"]) # 對估計的影響
 | 等級 | 條件 | 意義 |
 |---|---|---|
 | **強可辨識** | 每個技能均有 Kj=1 的純測題（Chiu et al., 2009 completeness condition） | 最優結構，EM 收斂最快，SE 最小 |
-| **弱可辨識** | 所有 2^K 個屬性組合產生不同的 ideal response pattern，但缺乏某些純測題 | 模式有唯一解，但迭代次數增加、SE 較大 |
+| **弱可辨識** | 所有 $2^K$ 個屬性組合產生不同的 ideal response pattern，但缺乏某些純測題 | 模式有唯一解，但迭代次數增加、SE 較大 |
 | **不可辨識** | 不同屬性組合產生相同的 ideal response pattern | 無唯一解，EM 結果無心理計量意義，**不應繼續估計** |
 
 #### 使用範例
