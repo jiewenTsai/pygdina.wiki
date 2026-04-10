@@ -1,5 +1,6 @@
+# pygdina API 說明文件
 
-> Python GDINA 實作（identity link，MMLE/EM 估計）  
+> Pure-Python GDINA 實作（identity link，MMLE/EM 估計）  
 > 對應 R 套件：`GDINA`（Ma & de la Torre, 2020）、`CDM`（Robitzsch et al.）
 
 ---
@@ -13,11 +14,11 @@ scipy.special.logsumexp
 
 ---
 
-## 模組層級函數
+## 模組層級函式
 
 ### `_skill_profiles(K)`
 
-生成所有 $2^K$ 個二元屬性組合矩陣。
+生成所有 2^K 個二元屬性組合矩陣。
 
 | 參數 | 型別 | 說明 |
 |---|---|---|
@@ -55,7 +56,7 @@ mod = GDINA(
 
 | 參數 | 預設值 | 說明 |
 |---|---|---|
-| `att_dist` | `"saturated"` | `"saturated"`：對 $2^K$ 個類別估計無結構混合比例（等同 R GDINA 的 `att.dist="saturated"`）；`"independent"`：K 個技能獨立，以 K 個邊際機率參數化，自由參數從 $2^K−1$ 降到 K |
+| `att_dist` | `"saturated"` | `"saturated"`：對 2^K 個類別估計無結構混合比例（等同 R GDINA 的 `att.dist="saturated"`）；`"independent"`：K 個技能獨立，以 K 個邊際機率參數化，自由參數從 2^K−1 降到 K |
 | `max_iter` | `2000` | EM 最大迭代次數，超過視為未收斂 |
 | `conv_crit` | `1e-5` | 收斂準則：連續兩次 E-step 的 \|ΔLL\| 低於此值則停止 |
 | `n_starts` | `3` | 起始值組數。Start 0 為確定性初始值（複製 R CDM `seed=0` 的 ANOVA delta 設計）；Start 1+ 為隨機 DINA / DINO / A-CDM 型起始值。複雜度為 O(n_starts × 1 E-step) + O(max_iter)，非 O(n_starts × EM) |
@@ -67,7 +68,7 @@ mod = GDINA(
 
 ### 公開方法
 
-#### `fit(dat, Q)` — 模式估計
+#### `fit(dat, Q)` — 模型估計
 
 ```python
 mod.fit(dat, Q)
@@ -167,10 +168,77 @@ df_items = pd.DataFrame(mod.item_table())
 mp  = mod.person_parm("mp")    # shape (500, 2)
 eap = mod.person_parm("eap")   # shape (500, 2)
 
-# 5. 模式摘要
+# 5. 模型摘要
 print(f"Deviance: {mod.deviance:.2f}")
 print(f"Skill mastery rates: {mp.mean(axis=0).round(3)}")
 ```
+
+---
+
+## 模組層級工具函式
+
+### `check_q_identifiability(Q)` — Q 矩陣可辨識性檢查
+
+在正式估計前，診斷 Q 矩陣是否滿足 GDINA 的可辨識條件。
+
+```python
+from pygdina import check_q_identifiability
+
+report = check_q_identifiability(Q)
+print(report["level"])       # 辨識等級
+print(report["details"])     # 結構說明
+print(report["consequence"]) # 對估計的影響
+```
+
+| 參數 | 型別 | 說明 |
+|---|---|---|
+| `Q` | `array-like (J, K)` | 待檢查的 Q 矩陣 |
+
+**回傳**：`dict`，包含以下欄位：
+
+| 欄位 | 型別 | 說明 |
+|---|---|---|
+| `is_identifiable` | `bool` | 是否至少達到弱可辨識 |
+| `level` | `str` | 辨識等級（見下表） |
+| `details` | `str` | 結構現況說明 |
+| `consequence` | `str` | 對模型估計、SE 及分類準確度的影響說明 |
+| `aliased_profiles` | `list` | 不可辨識時：產生相同 ideal response pattern 的屬性組合群組；其他情況為空 list |
+
+#### 三種辨識等級
+
+| 等級 | 條件 | 意義 |
+|---|---|---|
+| **強可辨識** | 每個技能均有 Kj=1 的純測題（Chiu et al., 2009 completeness condition） | 最優結構，EM 收斂最快，SE 最小 |
+| **弱可辨識** | 所有 2^K 個屬性組合產生不同的 ideal response pattern，但缺乏某些純測題 | 模型有唯一解，但迭代次數增加、SE 較大 |
+| **不可辨識** | 不同屬性組合產生相同的 ideal response pattern | 無唯一解，EM 結果無心理計量意義，**不應繼續估計** |
+
+#### 使用範例
+
+```python
+import numpy as np
+from pygdina import check_q_identifiability
+
+# 強可辨識（每個技能有純測題）
+Q_good = np.array([
+    [1,0],[0,1],          # Kj=1 純測題
+    [1,1],[1,0],[0,1],    # Kj=2
+])
+r = check_q_identifiability(Q_good)
+# r["level"] → "強可辨識 (Strongly Identifiable)"
+
+# 不可辨識（A4 和 A5 共現在每一題，無法區分）
+Q_bad = np.array([
+    [0,0,0,1,1],
+    [0,0,1,1,1],
+    [1,1,1,1,1],   # 重複
+    [1,1,1,1,1],   # 重複
+])
+r = check_q_identifiability(Q_bad)
+# r["is_identifiable"] → False
+# r["aliased_profiles"] → 產生相同 ideal pattern 的 class 群組
+```
+
+> **建議在 `.fit()` 前先執行此函式。** 特別注意：`is_identifiable = False` 時不應繼續估計；`level = "弱可辨識"` 時需謹慎解釋 SE 和分類結果。
 
 ---
 
