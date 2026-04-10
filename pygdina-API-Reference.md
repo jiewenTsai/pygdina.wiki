@@ -1,6 +1,6 @@
 # pygdina API 說明文件
 
-> Pure-Python GDINA 實作（identity link，MMLE/EM 估計）  
+> Python GDINA 實作（identity link，MMLE/EM 估計）  
 > 對應 R 套件：`GDINA`（Ma & de la Torre, 2020）、`CDM`（Robitzsch et al.）
 
 ---
@@ -14,7 +14,7 @@ scipy.special.logsumexp
 
 ---
 
-## 模組層級函式
+## 模組層級函數
 
 ### `_skill_profiles(K)`
 
@@ -68,7 +68,7 @@ mod = GDINA(
 
 ### 公開方法
 
-#### `fit(dat, Q)` — 模型估計
+#### `fit(dat, Q)` — 模式估計
 
 ```python
 mod.fit(dat, Q)
@@ -168,7 +168,7 @@ df_items = pd.DataFrame(mod.item_table())
 mp  = mod.person_parm("mp")    # shape (500, 2)
 eap = mod.person_parm("eap")   # shape (500, 2)
 
-# 5. 模型摘要
+# 5. 模式摘要
 print(f"Deviance: {mod.deviance:.2f}")
 print(f"Skill mastery rates: {mp.mean(axis=0).round(3)}")
 ```
@@ -201,7 +201,7 @@ print(report["consequence"]) # 對估計的影響
 | `is_identifiable` | `bool` | 是否至少達到弱可辨識 |
 | `level` | `str` | 辨識等級（見下表） |
 | `details` | `str` | 結構現況說明 |
-| `consequence` | `str` | 對模型估計、SE 及分類準確度的影響說明 |
+| `consequence` | `str` | 對模式估計、SE 及分類準確度的影響說明 |
 | `aliased_profiles` | `list` | 不可辨識時：產生相同 ideal response pattern 的屬性組合群組；其他情況為空 list |
 
 #### 三種辨識等級
@@ -209,7 +209,7 @@ print(report["consequence"]) # 對估計的影響
 | 等級 | 條件 | 意義 |
 |---|---|---|
 | **強可辨識** | 每個技能均有 Kj=1 的純測題（Chiu et al., 2009 completeness condition） | 最優結構，EM 收斂最快，SE 最小 |
-| **弱可辨識** | 所有 2^K 個屬性組合產生不同的 ideal response pattern，但缺乏某些純測題 | 模型有唯一解，但迭代次數增加、SE 較大 |
+| **弱可辨識** | 所有 2^K 個屬性組合產生不同的 ideal response pattern，但缺乏某些純測題 | 模式有唯一解，但迭代次數增加、SE 較大 |
 | **不可辨識** | 不同屬性組合產生相同的 ideal response pattern | 無唯一解，EM 結果無心理計量意義，**不應繼續估計** |
 
 #### 使用範例
