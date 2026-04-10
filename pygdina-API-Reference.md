@@ -24,7 +24,7 @@ scipy.special.logsumexp
 |---|---|---|
 | `K` | `int` | 屬性數量 |
 
-**回傳**：`ndarray ($2^K$, $K$)`，依 binary counting 排序，與 R GDINA / CDM 一致。
+**回傳**：`ndarray (2^K, K)`，依 binary counting 排序，與 R GDINA / CDM 一致。
 
 ```python
 _skill_profiles(2)
